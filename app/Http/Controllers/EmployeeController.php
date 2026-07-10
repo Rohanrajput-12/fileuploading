@@ -11,9 +11,30 @@ use Maatwebsite\Excel\Facades\Excel;
 
 class EmployeeController extends Controller
 {
-       public function index()
+      public function index(Request $request)
 {
-    $employees = Employee::latest()->paginate(10);
+    $search = $request->input('search');
+
+    $employees = Employee::query();
+
+    if (!empty($search)) {
+
+        $employees->where(function ($query) use ($search) {
+
+            $query->where('name', 'like', '%' . $search . '%')
+                  ->orWhere('email', 'like', '%' . $search . '%');
+
+        });
+
+    }
+
+    $employees = $employees->latest()->paginate(10);
+
+    // Keep search while changing pages
+    $employees->appends([
+        'search' => $search
+    ]);
+
     $importLog = ImportLog::latest()->first();
 
     if ($importLog) {
@@ -22,7 +43,7 @@ class EmployeeController extends Controller
         $importLog = $tempLog;
     }
 
-    return view('employee.index', compact('employees', 'importLog'));
+    return view('employee.index', compact('employees', 'importLog', 'search'));
 }
 
      public function upload(Request $request)
