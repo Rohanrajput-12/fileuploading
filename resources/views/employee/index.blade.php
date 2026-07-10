@@ -1,104 +1,158 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
+
 <head>
-    <title>Employees</title>
 
-    <style>
-        table{
-            border-collapse: collapse;
-            width:100%;
-            margin-top:20px;
-        }
+    <meta charset="UTF-8">
 
-        table,th,td{
-            border:1px solid black;
-            padding:10px;
-        }
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-        th{
-            background:#f2f2f2;
-        }
-    </style>
+    <title>Employee List</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
 </head>
-<body>
 
-    @if ($errors->any())
-    <div style="color:red; font-weight:bold;">
-        @foreach ($errors->all() as $error)
-            <p>{{ $error }}</p>
-        @endforeach
+<body class="bg-light">
+
+<div class="container mt-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-2">
+
+        <h2>Employee List</h2>
+
+        <a href="{{ route('employees.upload.form') }}" class="btn btn-primary">
+
+            Upload New Excel
+
+        </a>
+
     </div>
-@endif
 
-@if(session('error'))
-    <div style="color:red; font-weight:bold; margin-bottom:15px;">
-        {{ session('error') }}
+    @if(session('success'))
+
+        <div class="alert alert-success">
+
+            {{ session('success') }}
+
+        </div>
+
+    @endif
+
+    @if(session('error'))
+
+        <div class="alert alert-danger">
+
+            {{ session('error') }}
+
+        </div>
+
+    @endif
+
+    @if($importLog)
+
+        <div class="alert alert-info">
+
+            <h5>Latest Import Summary</h5>
+
+            <hr>
+
+            <strong>Inserted Records :</strong>
+
+            {{ $importLog->inserted }}
+
+            <br>
+
+            <strong>Duplicate Records Skipped :</strong>
+
+            {{ $importLog->duplicates }}
+
+        </div>
+
+    @endif
+
+    <div class="card shadow">
+
+        <div class="card-header">
+
+            <h5 class="mb-0">
+
+                Employees
+
+            </h5>
+
+        </div>
+
+        <div class="card-body">
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered table-striped table-hover">
+
+                    <thead class="table-dark">
+
+                    <tr>
+
+                        <th>ID</th>
+
+                        <th>Name</th>
+
+                        <th>Email</th>
+
+                        <th>Age</th>
+
+                    </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                    @forelse($employees as $employee)
+
+                        <tr>
+
+                            <td>{{ $employee->id }}</td>
+
+                            <td>{{ $employee->name }}</td>
+
+                            <td>{{ $employee->email }}</td>
+
+                            <td>{{ $employee->age }}</td>
+
+                        </tr>
+
+                    @empty
+
+                        <tr>
+
+                            <td colspan="4" class="text-center text-danger">
+
+                                No Employees Found
+
+                            </td>
+
+                        </tr>
+
+                    @endforelse
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="d-flex justify-content-center">
+
+                {{ $employees->links() }}
+
+            </div>
+
+        </div>
+
     </div>
-@endif
-
-@if(session('success'))
-    <div style="color:green; font-weight:bold; margin-bottom:15px;">
-        {{ session('success') }}
-    </div>
-@endif
-
-@if($importLog)
-
-<div style="background:#d4edda;padding:15px;margin-bottom:20px;">
-
-<b>Import Completed</b>
-
-<br><br>
-
-Inserted Records :
-
-{{ $importLog->inserted }}
-
-<br>
-
-Duplicate Records Skipped :
-
-{{ $importLog->duplicates }}
 
 </div>
 
-@endif
-
-<h2>Upload Employee Excel</h2>
-
-<form action="{{ route('employees.upload') }}" method="POST" enctype="multipart/form-data">
-    @csrf
-
-    <input type="file" name="file" required>
-
-    <button type="submit">Upload</button>
-</form>
-
-<hr>
-
-<h2>Employee List</h2>
-
-<table>
-    <tr>
-        <th>ID</th>
-        <th>Name</th>
-        <th>Email</th>
-        <th>Age</th>
-    </tr>
-
-    @forelse($employees as $employee)
-        <tr>
-            <td>{{ $employee->id }}</td>
-            <td>{{ $employee->name }}</td>
-            <td>{{ $employee->email }}</td>
-            <td>{{ $employee->age }}</td>
-        </tr>
-    @empty
-        <tr>
-            <td colspan="4">No Records Found</td>
-        </tr>
-    @endforelse
-</table>
-
 </body>
+
 </html>

@@ -17,9 +17,13 @@ use App\Http\Controllers\EmployeeController;
 
 
 
-Route::post('/upload', [EmployeeController::class, 'upload'])
-    ->name('employees.upload');
-
 Route::get('/', [EmployeeController::class, 'index'])
     ->name('employees.index');
+
+Route::get('/upload', function () {
+    return view('employee.upload');
+})->name('employees.upload.form');
+
+Route::post('/upload', [EmployeeController::class, 'upload'])
+    ->name('employees.upload');
 

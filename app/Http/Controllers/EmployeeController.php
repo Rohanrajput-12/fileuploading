@@ -13,13 +13,12 @@ class EmployeeController extends Controller
 {
        public function index()
 {
-    $employees = Employee::all();
-
+    $employees = Employee::latest()->paginate(10);
     $importLog = ImportLog::latest()->first();
 
     if ($importLog) {
-        $tempLog = clone $importLog; // keep data for view
-        $importLog->delete();        // remove from database
+        $tempLog = clone $importLog;
+        $importLog->delete();
         $importLog = $tempLog;
     }
 
